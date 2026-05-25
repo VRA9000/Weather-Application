@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  
+<div class="container">
+   <input type="text" id="inputText" placeholder="Give City Name..">
+   <button onclick="getTemp()">Get Weather</button>
+   <br> <br>
+   <span class="temperature details"></span> <br> <br>
+   <span class="humidity details"></span> <br> <br>
+   <span class="wind_speed details"></span> <br><br>
+   <span class="description details"></span> <br>
+  
+</div> 
+  <script>
+
+     window.addEventListener("DOMContentLoaded", getTemp);
+
+    function getTemp() {
+
+      
+       const city = document.getElementById("inputText").value.toLowerCase();
+       const container = document.querySelector(".container");
+
+       
+         fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=fa5c235fcb266dd48f1e4b4580e51b32&units=metric`)
+          .then(response => response.json())
+          .then((data) => {
+        
+               let temperature = document.querySelector(".temperature");
+               let wind_speed = document.querySelector(".wind_speed");
+               let humiditySpan = document.querySelector("span.humidity");
+               let description = document.querySelector(".description");
+              
+               temperature.textContent = `Temperature: ${data.main.temp} ℃`;
+               wind_speed.textContent = `Wind Speed: ${data.wind.speed} Km/h`;
+               humiditySpan.textContent = `Humidity: ${data.main.humidity} %`;
+               description.textContent = `Description: ${data.weather[0].description} `;
+
+          });
+           
+    };
+    window.setTimeout(getTemp, 1000);
+  </script>
+</body>
+</html>
