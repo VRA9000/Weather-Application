@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,84 +8,91 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="./Images/weather-svgrepo-com.svg">
 </head>
+
 <body>
 
-<div class="container">
-  <input type="text" id="inputText" placeholder="Give City Name..">
-  <button onclick="getTemp()">Get Weather</button>
-  <br><br>
-  <span class="error" id="error"></span>
+  <div class="container">
+    <input type="text" id="inputText" placeholder="Give City Name..">
+    <button onclick="getTemp()">Get Weather</button>
+    <br><br>
+    <span class="error" id="error"></span>
 
-  <!-- Results are wrapped so they can be hidden when empty -->
-  <div class="results">
-    <span class="temperature details"></span> <br><br>
-    <span class="humidity details"></span> <br><br>
-    <span class="wind_speed details"></span> <br><br>
-    <span class="description details"></span> <br>
+    <!-- Results are wrapped so they can be hidden when empty -->
+    <div class="results">
+      <span class="temperature details"></span> <br><br>
+      <span class="humidity details"></span> <br><br>
+      <span class="wind_speed details"></span> <br><br>
+      <span class="description details"></span> <br>
+    </div>
   </div>
-</div>
 
-<script>
-  const CITY_REGEX = /^\p{L}+(?:[ '\-]\p{L}+)*$/u;
+  <script>
+    const CITY_REGEX = /^\p{L}+(?:[ '\-]\p{L}+)*$/u;
 
-  const errorEl = document.getElementById("error");
-  const inputTextEl = document.querySelector("#inputText");
-  const containerEl = document.querySelector(".container");
+    const errorEl = document.getElementById("error");
+    const inputTextEl = document.querySelector("#inputText");
+    const containerEl = document.querySelector(".container");
 
-  function showError(message) {
-    errorEl.textContent = message;
-    clearResults();
-  }
-
-  function clearResults() {
-    document.querySelector(".temperature").textContent = "";
-    document.querySelector(".wind_speed").textContent = "";
-    document.querySelector(".humidity").textContent = "";
-    document.querySelector(".description").textContent = "";
-    containerEl.classList.remove("long");   // back to short
-  }
-
-  function getTemp() {
-    const city = inputTextEl.value.trim();
-    errorEl.textContent = "";
-
-    if (city === "") {
-      showError("Please enter a city name.");
-      return;
-    }
-    if (!CITY_REGEX.test(city)) {
-      showError("Invalid city. Please use only letters (no numbers or special characters).");
-      return;
-    }
-
-    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=fa5c235fcb266dd48f1e4b4580e51b32&units=metric`)
-      .then(response => {
-        if (!response.ok) throw new Error("City not found. Please check the spelling.");
-        return response.json();
-      })
-      .then(data => {
-        document.querySelector(".temperature").textContent = `Temperature: ${data.main.temp} ℃`;
-        document.querySelector(".wind_speed").textContent = `Wind Speed: ${data.wind.speed} m/s`;
-        document.querySelector(".humidity").textContent = `Humidity: ${data.main.humidity} %`;
-        document.querySelector(".description").textContent = `Description: ${data.weather[0].description}`;
-
-        containerEl.classList.add("long");  // there is data → long
-      })
-      .catch(err => showError(err.message));
-  }
-
-  // When the user empties the input, reset everything
-  inputTextEl.addEventListener("input", () => {
-    if (inputTextEl.value.trim() === "") {
-      errorEl.textContent = "";
+    function showError(message) {
+      errorEl.textContent = message;
       clearResults();
     }
-  });
 
-  // Enter key to search
-  inputTextEl.addEventListener("keydown", e => {
-    if (e.key === "Enter") getTemp();
-  });
-</script>
+    function clearResults() {
+      document.querySelector(".temperature").textContent = "";
+      document.querySelector(".wind_speed").textContent = "";
+      document.querySelector(".humidity").textContent = "";
+      document.querySelector(".description").textContent = "";
+      containerEl.classList.remove("long");   // back to short
+    }
+
+    function getTemp() {
+      const city = inputTextEl.value.trim();
+      errorEl.textContent = "";
+
+      if (!city) {
+        alert("Please enter a city name");
+        return;
+      }
+
+      if (city === "") {
+        showError("Please enter a city name.");
+        return;
+      }
+      if (!CITY_REGEX.test(city)) {
+        showError("Invalid city. Please use only letters (no numbers or special characters).");
+        return;
+      }
+
+      fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=fa5c235fcb266dd48f1e4b4580e51b32&units=metric`)
+        .then(response => {
+          if (!response.ok) throw new Error("City not found. Please check the spelling.");
+          return response.json();
+        })
+        .then(data => {
+          document.querySelector(".temperature").textContent = `Temperature: ${data.main.temp} ℃`;
+          document.querySelector(".wind_speed").textContent = `Wind Speed: ${data.wind.speed} m/s`;
+          document.querySelector(".humidity").textContent = `Humidity: ${data.main.humidity} %`;
+          document.querySelector(".description").textContent = `Description: ${data.weather[0].description}`;
+
+          containerEl.classList.add("long");  // there is data → long
+        })
+        .catch(err => showError(err.message));
+    }
+
+    // When the user empties the input, reset everything
+    inputTextEl.addEventListener("input", () => {
+      if (inputTextEl.value.trim() === "") {
+        errorEl.textContent = "";
+        clearResults();
+      }
+    });
+
+    // Enter key to search
+    inputTextEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") getTemp();
+    });
+  </script>
 </body>
+
 </html>
