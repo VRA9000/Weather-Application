@@ -14,18 +14,22 @@
   <button onclick="getTemp()">Get Weather</button>
   <br><br>
   <span class="error" id="error"></span>
-  <span class="temperature details"></span> <br><br>
-  <span class="humidity details"></span> <br><br>
-  <span class="wind_speed details"></span> <br><br>
-  <span class="description details"></span> <br>
+
+  <!-- Results are wrapped so they can be hidden when empty -->
+  <div class="results">
+    <span class="temperature details"></span> <br><br>
+    <span class="humidity details"></span> <br><br>
+    <span class="wind_speed details"></span> <br><br>
+    <span class="description details"></span> <br>
+  </div>
 </div>
 
 <script>
-  // Letters only (any language, e.g. Αθήνα, München),
-  // with optional single spaces, hyphens or apostrophes between words
   const CITY_REGEX = /^\p{L}+(?:[ '\-]\p{L}+)*$/u;
 
   const errorEl = document.getElementById("error");
+  const inputTextEl = document.querySelector("#inputText");
+  const containerEl = document.querySelector(".container");
 
   function showError(message) {
     errorEl.textContent = message;
@@ -37,13 +41,13 @@
     document.querySelector(".wind_speed").textContent = "";
     document.querySelector(".humidity").textContent = "";
     document.querySelector(".description").textContent = "";
+    containerEl.classList.remove("long");   // back to short
   }
 
   function getTemp() {
-    const city = document.getElementById("inputText").value.trim();
+    const city = inputTextEl.value.trim();
     errorEl.textContent = "";
 
-    // Validation
     if (city === "") {
       showError("Please enter a city name.");
       return;
@@ -63,12 +67,22 @@
         document.querySelector(".wind_speed").textContent = `Wind Speed: ${data.wind.speed} m/s`;
         document.querySelector(".humidity").textContent = `Humidity: ${data.main.humidity} %`;
         document.querySelector(".description").textContent = `Description: ${data.weather[0].description}`;
+
+        containerEl.classList.add("long");  // there is data → long
       })
       .catch(err => showError(err.message));
   }
 
-  // Allow pressing Enter to search
-  document.getElementById("inputText").addEventListener("keydown", e => {
+  // When the user empties the input, reset everything
+  inputTextEl.addEventListener("input", () => {
+    if (inputTextEl.value.trim() === "") {
+      errorEl.textContent = "";
+      clearResults();
+    }
+  });
+
+  // Enter key to search
+  inputTextEl.addEventListener("keydown", e => {
     if (e.key === "Enter") getTemp();
   });
 </script>
